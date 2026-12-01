@@ -5,8 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
+
 
 class Company extends Model
 {
@@ -18,11 +20,13 @@ class Company extends Model
     public const STATUS_PENDING = 'pending';
     public const STATUS_APPROVED = 'approved';
     public const STATUS_SUSPENDED = 'suspended';
+    public const STATUS_ACTIVE = 'active';
 
     public const STATUSES = [
         self::STATUS_PENDING,
         self::STATUS_APPROVED,
         self::STATUS_SUSPENDED,
+        self::STATUS_ACTIVE
     ];
 
     protected $fillable = [
@@ -76,5 +80,14 @@ class Company extends Model
     public function isSuspended(): bool
     {
         return $this->status === self::STATUS_SUSPENDED;
+    }
+    public function isActive(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    public function jobs(): HasMany
+    {
+        return $this->hasMany(JobPost::class);
     }
 }

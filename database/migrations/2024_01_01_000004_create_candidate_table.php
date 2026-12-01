@@ -14,6 +14,8 @@ return new class extends Migration
             $table->text('summary')->nullable();
             $table->string('location', 100)->nullable();
             $table->text('skills')->nullable(); // JSON array of skills (or use ->text('skills')->nullable() if storing comma-separated text)
+            $table->text('linkedin')->nullable();
+            $table->string('phone')->unique()->nullable();
             $table->text('education')->nullable(); // JSON array of education entries
             $table->text('experience')->nullable(); // JSON array of work experience entries
             $table->timestamps();

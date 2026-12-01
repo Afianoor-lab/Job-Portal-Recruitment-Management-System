@@ -72,5 +72,10 @@ public function candidateCVs(): HasMany
     return $this->hasMany(CandidateCv::class,'candidate_id');
 }
 
+public function company(): HasOne
+{
+    return $this->hasOne(Company::class);
+}
+
 
 }

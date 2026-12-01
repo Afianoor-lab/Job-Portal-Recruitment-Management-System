@@ -26,7 +26,7 @@ class CandidateProfileController extends Controller
 
     // Returns 201 when the profile is created and 200 when it is updated.
     public function save(SaveProfileRequest $request): JsonResponse
-    {   return  Response::success('Candidate Profile Added. ', [
+    {   return  Response::success('Candidate Profile Updated. ', [
             'candidate' => new CandidateProfileResource(
                 $this->profiles->save($request->user(), $request->validated())
             ),], 200);
@@ -85,7 +85,7 @@ class CandidateProfileController extends Controller
 
     }
 
-     public function cvlist(Request $request)
+    public function cvlist(Request $request)
     {
         $page = max(1, (int) request('page', 1));
         $perPage = max(1, min(100, (int) request('per_page', 19)));

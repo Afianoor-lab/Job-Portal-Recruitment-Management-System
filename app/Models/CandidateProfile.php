@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CandidateProfile extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory //, SoftDeletes
+    ;
 
     protected $table = 'candidate_profiles';
 
@@ -21,6 +22,8 @@ class CandidateProfile extends Model
         'skills',
         'education',
         'experience',
+        'linkedin',
+        'phone'
     ];
 
     protected $casts = [

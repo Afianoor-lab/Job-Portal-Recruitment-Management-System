@@ -22,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
             __DIR__.'/../routes/Api/settings.php',
             __DIR__.'/../routes/Api/openrouter.php',
             __DIR__.'/../routes/Api/candidate.php',
+            __DIR__.'/../routes/Api/company.php',
+            __DIR__.'/../routes/Api/admin.php',
+            __DIR__.'/../routes/Api/guest.php',
             
         ],
         commands: __DIR__.'/../routes/console.php',

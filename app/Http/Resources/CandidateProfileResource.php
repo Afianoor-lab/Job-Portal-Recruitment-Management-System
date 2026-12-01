@@ -14,6 +14,8 @@ class CandidateProfileResource extends JsonResource
             'name' => $this->name,
             'summary' => $this->summary,
             'location' => $this->location,
+            'phone' => $this->phone,
+            'linkedin' => $this->linkedin,
             'skills' =>  $this->skills ?? [],
             'education' => $this->education ?? [],
             'experience' => $this->experience ?? [],

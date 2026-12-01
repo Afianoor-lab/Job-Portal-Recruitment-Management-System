@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SaveProfileRequest extends FormRequest
 {
@@ -13,10 +14,12 @@ class SaveProfileRequest extends FormRequest
     }
 
     public function rules(): array
-    {
+    {   $existingProfile = $this->user()?->candidateProfile;
         return [
             'name' => ['required', 'string', 'max:100'],
+            'phone'=>['required', 'string',Rule::unique('candidate_profiles', 'phone')->ignore($existingProfile?->id),],
             'summary' => ['nullable', 'string', 'max:2000'],
+            'linkedin' => ['nullable', 'string', 'max:2000'],
             'location' => ['nullable', 'string', 'max:150'],
 
             'skills' => ['nullable', 'array', 'max:50'],
