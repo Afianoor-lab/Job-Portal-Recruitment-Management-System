@@ -23,7 +23,7 @@ class JobPost extends Model
     protected function casts(): array
     {
         return [
-            'deadline' => 'date',
+            'deadline' => 'datetime',
             'approved_at' => 'datetime',
             'closed_at' => 'datetime',
             'salary_min' => 'integer',

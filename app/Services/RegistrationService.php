@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Models\CandidateProfile;
 use App\Models\Company;
 use App\Models\User;
-
+use Illuminate\Support\Facades\DB;
 
 class RegistrationService
 {
@@ -22,23 +22,25 @@ class RegistrationService
      */
     public function register(array $data, string $token = ''): array
     {
-        $user = $this->createUser($data);
+        return DB::transaction(function () use ($data) {    
+            $user = $this->createUser($data);
 
-        if( $data['role'] =='candidate'){
-        $data = CandidateProfile::create( [
-                'user_id'        => $user->id,
-                'name'        =>  $data['name']
-            ]);
-        }
-        if( $data['role'] =='employer'){
-        $data = Company::create( [
-                'user_id'        => $user->id,
-                'name'        =>  $data['name'],
-            ]);
-        }
+            if( $data['role'] =='candidate'){
+            $data = CandidateProfile::create( [
+                    'user_id'        => $user->id,
+                    'name'        =>  $data['name']
+                ]);
+            }
+            if( $data['role'] =='employer'){
+            $data = Company::create( [
+                    'user_id'        => $user->id,
+                    'name'        =>  $data['name'],
+                ]);
+            }
 
 
-        return ['user' => $user];
+            return ['user' => $user];
+        });    
 
     }
 

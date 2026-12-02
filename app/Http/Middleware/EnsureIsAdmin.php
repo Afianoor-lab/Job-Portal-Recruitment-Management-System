@@ -18,6 +18,7 @@ class EnsureIsAdmin
     public function handle(Request $request, Closure $next): SymfonyResponse
     {   
         $user = $request->user();
+        
         if ($user && $user->role ==='admin') {
             return $next($request);
         }

@@ -40,11 +40,13 @@ class JobCategoriesController extends Controller
     {
         $page = max(1, (int) request('page', 1));
         $perPage = max(1, min(100, (int) request('per_page', 19)));
+
         $jobs = JobCategory::query()
             ->where('is_active',true)
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->paginate($perPage, ['*'], 'page', $page);
+            //->withQueryString();
 
         return Response::success('Job Categories  retrieved.', [
             'jobs' => JobCategoryResource::collection($jobs->items()) ,  

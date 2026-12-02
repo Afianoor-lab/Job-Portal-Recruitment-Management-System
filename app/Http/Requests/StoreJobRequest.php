@@ -19,7 +19,7 @@ class StoreJobRequest extends FormRequest
             'description' => ['required', 'string', 'max:50000'],
             'requirements' => ['nullable', 'string', 'max:50000'],
             'category_id' => ['required', 'integer', 'exists:job_categories,id'],
-            'job_type' => ['required', 'in:full_time,part_time,contract,temporary,internship'],
+            'job_type' => ['required', 'in:full_time,part_time,contract,temporary,internship,remote'],
             'location' => ['required', 'string', 'max:255'],
             'salary_min' => ['nullable', 'integer', 'min:0', 'max:99999999'],
             'salary_max' => ['nullable', 'integer', 'min:0', 'max:99999999'],
@@ -30,7 +30,7 @@ class StoreJobRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'job_type.in' => 'The job Type only have values full_time,part_time,contract,temporary,internship.',
+            'job_type.in' => 'The job Type only have values full_time,part_time,contract,temporary,internship,remote.',
         ];
     }
 

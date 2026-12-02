@@ -24,9 +24,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/candidate/cvs', [CandidateProfileController::class, 'cvlist']);
         Route::post('/candidate/cv/current/{id}', [CandidateProfileController::class, 'setCurrentCv']);
 
-        Route::get('/jobs', [JobController::class, 'index']);
-        Route::get('/jobs/{job}', [JobController::class, 'show'])->whereNumber('job');
-        Route::get('/company/logo/{id}', [CompanyController::class, 'showlogo']);
+        // Route::get('/jobs', [JobController::class, 'index']);
+        // Route::get('/jobs/{job}', [JobController::class, 'show'])->whereNumber('job');
+        // Route::get('/company/logo/{id?}', [CompanyController::class, 'showlogo']);
 
         Route::get('/candidate/saved-jobs', [SavedJobController::class, 'index']);
         Route::post('/candidate/saved-jobs/{job}', [SavedJobController::class, 'store'])->whereNumber('job');

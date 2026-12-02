@@ -18,7 +18,7 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'regex:/^[\pL\s]+$/u'],
             'email' => ['required', 'email:rfc,dns','regex:/^\S+$/u', Rule::unique('users', 'email')->whereNull('deleted_at'),],
-            'role'    => ['required', 'string' ,Rule::in(['admin','candidate','employer'])],
+            'role'    => ['required', 'string' ,Rule::in(['candidate','employer'])],
             'password' => ['required', 'string', 
             Password::min(8)
             ->mixedCase()      // Requires at least one uppercase and one lowercase letter
@@ -37,7 +37,7 @@ class RegisterRequest extends FormRequest
             'email.regex' => 'The email address cannot contain any white spaces.',
             'password.min' => 'The password must be at least 8 characters long.',
             'password.confirmed'=>'he password and confirm password field does not match.',
-            'role.in'       => 'The selected role is invalid. Allowed values are: admin,candidate  or employer.',
+            'role.in'       => 'The selected role is invalid. Allowed values are: candidate  or employer.',
         ];
     }
 

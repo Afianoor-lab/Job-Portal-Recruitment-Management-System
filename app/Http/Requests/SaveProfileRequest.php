@@ -17,7 +17,7 @@ class SaveProfileRequest extends FormRequest
     {   $existingProfile = $this->user()?->candidateProfile;
         return [
             'name' => ['required', 'string', 'max:100'],
-            'phone'=>['required', 'string',Rule::unique('candidate_profiles', 'phone')->ignore($existingProfile?->id),],
+            //'phone'=>['required', 'string',Rule::unique('candidate_profiles', 'phone')->ignore($existingProfile?->id),],
             'summary' => ['nullable', 'string', 'max:2000'],
             'linkedin' => ['nullable', 'string', 'max:2000'],
             'location' => ['nullable', 'string', 'max:150'],

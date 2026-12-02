@@ -30,9 +30,15 @@ class CandidateApplicationController extends Controller
     {
         $page = max(1, (int) request('page', 1));
         $perPage = max(1, min(100, (int) request('per_page', 19)));
+        $filter = $request->validate([
+        'status'         => ['sometimes', 'string', 'max:100'],
+        ]);
 
         $applications = JobApplication::query()
             ->where('candidate_id', $request->user()->id)
+            ->when($filter['status'] ?? null, function ($q, $v) {
+            $q->where('status',$v);
+            })
             ->with(['jobPost.company', 'jobPost.category', 'histories.actor'])
             ->latest()
             ->paginate($perPage, ['*'], 'page', $page);

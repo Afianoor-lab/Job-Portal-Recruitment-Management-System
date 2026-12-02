@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\JobApplication;
 use App\Models\JobPost;
@@ -9,6 +10,7 @@ use App\Models\JobReport;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Response;
 
 class StatisticsController extends Controller
 {
@@ -17,7 +19,7 @@ class StatisticsController extends Controller
         $company = $request->user()->company;
 
         if (! $company) {
-            return response()->json([
+            return Response::success('Jobs Statistics',[
                 'total_jobs' => 0,
                 'open_jobs' => 0,
                 'closed_jobs' => 0,
@@ -30,10 +32,10 @@ class StatisticsController extends Controller
         $jobs = $company->jobs()->withTrashed();
         $jobIds = (clone $jobs)->pluck('id');
 
-        return response()->json([
+        return Response::success('Jobs Statistics',[
             'total_jobs' => (clone $jobs)->count(),
             'open_jobs' => $company->status === 'active'
-                ? (clone $jobs)->whereNull('deleted_at')->where('status', 'approved')->where(fn ($query) => $query->whereNull('deadline')->orWhereDate('deadline', '>=', today()))->count()
+                ? (clone $jobs)->whereNull('deleted_at')->where('status', 'open')->where(fn ($query) => $query->whereNull('deadline')->orWhereDate('deadline', '>=', today()))->count()
                 : 0,
             'closed_jobs' => (clone $jobs)->where('status', 'closed')->count(),
             'total_applications' => JobApplication::query()->whereIn('job_post_id', $jobIds)->count(),
@@ -58,7 +60,7 @@ class StatisticsController extends Controller
 
     public function admin()
     {
-        return response()->json([
+        return Response::success('Jobs Statistics',[
             'users' => User::withTrashed()->count(),
             'companies' => Company::query()->count(),
             'jobs' => JobPost::withTrashed()->count(),

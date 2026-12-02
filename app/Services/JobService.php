@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\JobCategory;
 use App\Models\JobPost;
 use App\Models\User;
+use App\Jobs\CloseExpiredJobPost;
+use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 
@@ -14,15 +16,24 @@ class JobService
     {
         $company = $employer->company;
 
-        // if (! $company || $company->status !== 'active') {
-        //     throw ValidationException::withMessages([
-        //         'company' => 'An active company profile is required before posting a job.',
-        //     ]);
-        // }
+        if (! $company || $company->status !== 'active') {
+            throw ValidationException::withMessages([
+                'company' => 'An active company profile is required before posting a job.',
+            ]);
+        }
 
         $this->ensureActiveCategory((int) $data['category_id']);
 
-        return $company->jobs()->create($data);
+        $jobPost = $company->jobs()->create($data);
+
+        if (! empty($data['deadline'])) {
+        $deadline = Carbon::parse($data['deadline'], config('app.timezone'));
+
+        CloseExpiredJobPost::dispatch($jobPost->id)
+            ->onQueue('job-deadlines')
+            ->delay($deadline);
+        }
+        return $jobPost;
     }
 
     public function update(JobPost $job, array $data): JobPost

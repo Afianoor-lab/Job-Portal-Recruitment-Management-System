@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PublicJobSearchRequest;
+use App\Http\Resources\CompanyResource;
 use App\Http\Resources\JobResource;
+use App\Models\Company;
 use App\Services\JobService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Response;
 
 class JobController extends Controller
 {
@@ -38,7 +42,8 @@ class JobController extends Controller
                 }
             })
             ->when($filters['posted_after'] ?? null, fn (Builder $q, string $date) => $q->whereDate('approved_at', '>=', $date))
-            ->when($filters['posted_before'] ?? null, fn (Builder $q, string $date) => $q->whereDate('approved_at', '<=', $date));
+            ->when($filters['posted_before'] ?? null, fn (Builder $q, string $date) => $q->whereDate('approved_at', '<=', $date))
+            ->when($filters['posted_within'] ?? null, fn ($q, $days) =>$q->where('created_at', '>=', now()->subDays($days)->startOfDay()));
 
         if (($filters['sort'] ?? 'newest') === 'salary') {
             $query->orderByRaw('salary_max IS NULL ASC')->orderByDesc('salary_max');
@@ -54,5 +59,32 @@ class JobController extends Controller
         $jobPost = $jobs->publicQuery()->findOrFail($job);
 
         return new JobResource($jobPost);
+    }
+
+    public function companylist(Request $request)
+    {
+        $page = max(1, (int) request('page', 1));
+        $perPage = max(1, min(100, (int) request('per_page', 19)));
+        $filter = $request->validate([
+        'search'         => ['sometimes', 'string', 'max:100'],
+        ]);
+        $company = Company::where('status','active')
+            ->when($filter['search'] ?? null, function ($q, $v) {
+            $term = addcslashes($v, '%_\\'); // escape LIKE wildcards
+            $q->where('name', 'like', "%{$term}%");
+            })
+            ->latest()
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        return Response::success('Companies  retrieved.', [
+            'company' => CompanyResource::collection($company->items()) ,  
+            'pagination'=> [
+            'current_page' => $company->currentPage(),
+            'last_page' => $company->lastPage(),
+            'per_page' => $company->perPage(),
+            'total' => $company->total(),
+        ],
+        ]);
+
     }
 }

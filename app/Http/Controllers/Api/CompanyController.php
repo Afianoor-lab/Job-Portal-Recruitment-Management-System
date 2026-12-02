@@ -46,7 +46,7 @@ class CompanyController extends Controller
     
         return  Response::success('Company Profile Added. ', [
             'candidate' => new CompanyResource($company)
-            ], 201);
+            ], 200);
     }
 
     // public function delete(Request $request): JsonResponse
@@ -57,9 +57,10 @@ class CompanyController extends Controller
 
    
 
-    public function showlogo(Request $request,?Company $id)
+    public function showlogo(Request $request,?Company $id=null)
     {
         $company = $id ?? $request->user()->company;
+       
 
         if (! $company->logo ) {
         return response()->json([

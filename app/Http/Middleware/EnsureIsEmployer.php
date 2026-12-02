@@ -18,7 +18,7 @@ class EnsureIsEmployer
     {   
         $user = $request->user();
 
-        if ($user && $user->role ==='employer') {
+        if ($user && $user->role === 'employer') {
             return $next($request);
         }
         else

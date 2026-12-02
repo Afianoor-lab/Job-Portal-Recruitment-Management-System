@@ -19,8 +19,8 @@ return new class extends Migration
             $table->string('location');
             $table->unsignedInteger('salary_min')->nullable();
             $table->unsignedInteger('salary_max')->nullable();
-            $table->date('deadline')->nullable();
-            $table->string('status')->default('pending');
+            $table->timestamp('deadline')->nullable();
+            $table->string('status')->default('open');
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('closed_at')->nullable();
             $table->timestamps();

@@ -8,6 +8,7 @@ use App\Http\Resources\CompanyResource;
 use App\Http\Resources\JobResource;
 use App\Models\Company;
 use App\Models\JobPost;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Validation\ValidationException;
@@ -23,11 +24,22 @@ class AdminJobController extends Controller
 
         return JobResource::collection($jobs);
     }
-    public function companylist()
+    public function companylist(Request $request)
     {
         $page = max(1, (int) request('page', 1));
         $perPage = max(1, min(100, (int) request('per_page', 19)));
+        $filter = $request->validate([
+        'search'         => ['sometimes', 'string', 'max:100'],
+        'status'         => ['sometimes', 'string', 'max:100'],
+        ]);
         $company = Company::withTrashed()
+            ->when($filter['search'] ?? null, function ($q, $v) {
+            $term = addcslashes($v, '%_\\'); // escape LIKE wildcards
+            $q->where('name', 'like', "%{$term}%");
+            })
+            ->when($filter['status'] ?? null, function ($q, $v) {
+            $q->where('status',$v);
+            })
             ->latest()
             ->paginate($perPage, ['*'], 'page', $page);
 
