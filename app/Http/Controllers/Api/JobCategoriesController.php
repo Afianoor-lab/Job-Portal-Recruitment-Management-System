@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Storage;
 
 class JobCategoriesController extends Controller
 {
-    public function __construct() {}
+    public function __construct(private  ActivityLogController $activitylog,
+    ) {}
 
 
   
@@ -28,7 +29,8 @@ class JobCategoriesController extends Controller
                 'name'        => $validated['name'],
                 'user_id'        => $request->user()->id,
             ]);
-        $job->refresh();    
+        $job->refresh(); 
+        $this->activitylog->store('job_categories','add',$job->id);   
 
         return  Response::success('Job Category Added. ', [
             'job' => new JobCategoryResource($job)

@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\Storage;
 
 class CompanyController extends Controller
 {
-    public function __construct(private readonly CompanyService $company) {}
+    public function __construct(private readonly CompanyService $company,
+    private  ActivityLogController $activitylog) {}
 
     public function show(Request $request): JsonResponse
     {

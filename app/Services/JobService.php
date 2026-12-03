@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Models\JobCategory;
 use App\Models\JobPost;
 use App\Models\User;
@@ -11,7 +12,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 
 class JobService
-{
+{   public function __construct( private  ActivityLogController $activitylog
+    ) {}
     public function create(User $employer, array $data): JobPost
     {
         $company = $employer->company;

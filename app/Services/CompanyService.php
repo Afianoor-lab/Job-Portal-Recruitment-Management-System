@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Models\Company;
 use App\Models\LibraryItem;
 use App\Models\Message;
@@ -15,21 +16,27 @@ use Illuminate\Http\JsonResponse;
 
 class CompanyService
 {   
-    
+    public function __construct( private  ActivityLogController $activitylog
+    ) {}
+
     public function get(User $user): Company
     {
         return $user->company()->firstOrFail();
     }
     public function create(User $user, array $data): Company
-    {
+    {   
+           
         
-            return $user->company()->updateOrCreate( [],[
+            $company= $user->company()->updateOrCreate( [],[
                 'name'        => $data['name'] ?? 'Add title',
                 'description'        => $data['description'] ?? null,
                 'website'     => $data['website']?? null,
                 'location' =>   $data['location']?? null,
                 'industry'       => $data['industry']??null,
             ]);
+
+            $this->activitylog->store('companies','update',$company->id);
+            return $company;
         
     }
 
@@ -55,6 +62,8 @@ class CompanyService
             'size' => $file->getSize(),
     
         ]);
+
+        $this->activitylog->store('companies','update',$user->company?->id);
 
         return null;
     }

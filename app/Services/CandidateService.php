@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Models\CandidateCv;
 use App\Models\CandidateProfile;
 use App\Models\User;
@@ -14,17 +15,8 @@ use Illuminate\Http\JsonResponse;
 
 class CandidateService
 {
-    // public function create(User $user, array $data): CandidateProfile
-    // {
-        
-    //         $data = CandidateProfile::create( [
-    //             'user_id'        => $user->id,
-             
-    //         ]);
-
-
-    //     return $data;
-    // }
+    public function __construct( private  ActivityLogController $activitylog
+    ) {}
 
     public function get(User $user): CandidateProfile
     {
@@ -33,12 +25,17 @@ class CandidateService
 
     /** Creates the profile, or updates it if the user already has one. */
     public function save(User $user, array $data): CandidateProfile
-    {
-        return $user->candidateProfile()->updateOrCreate([], $data);
+    {   
+        $candidate=$user->candidateProfile()->updateOrCreate([], $data);
+
+        $this->activitylog->store('candidate_profiles','update',$candidate->id);
+
+        return $candidate;
     }
 
     public function destroy(User $user): void
     {
+        $this->activitylog->store('candidate_cvs','delete',$user->candidateProfile?->id);
         $user->candidateProfile()->delete();
     }
 
@@ -69,6 +66,8 @@ class CandidateService
             'uploaded_at' => now(),
         ]);
 
+        $this->activitylog->store('candidate_cvs','add',$cv->id);
+
         return $cv;
     }
 
@@ -76,5 +75,6 @@ class CandidateService
     {
         $user->candidateCVs()->whereKeyNot($cv->id)->update(['is_current' => false]);
         $cv->update(['is_current' => true]);
+        $this->activitylog->store('candidate_cvs','update',$cv->id);
     }
 }

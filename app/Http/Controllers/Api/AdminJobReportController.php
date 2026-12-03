@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\ReviewJobReportRequest;
 use App\Models\JobPost;
 use App\Models\JobReport;
@@ -13,10 +14,11 @@ class AdminJobReportController extends Controller
 {
     public function index(Request $request)
     {
-        $request->validate([
-            'status' => ['sometimes', Rule::in(['pending', 'dismissed', 'removed', 'all'])],
+        $filter=$request->validate([
+            'status' => ['sometimes', Rule::in(['pending', 'dismissed', 'removed', 'all','under_review','resolved','rejected'])],
         ]);
-        $status = $request->query('status', 'pending');
+        //$status = $request->query('status', 'pending');
+        $status = $filter['status'] ?? 'all';
 
         $reports = JobReport::query()
             ->with(['job.company', 'reporter', 'reviewer'])
@@ -38,12 +40,12 @@ class AdminJobReportController extends Controller
                 'reviewed_at' => now(),
             ])->save();
 
-            if ($status === 'removed') {
+            if ($status === 'resolved') {
                 $job = JobPost::query()->find($report->job_post_id);
 
                 if ($job) {
-                    $job->forceFill(['status' => 'removed'])->save();
-                    $job->delete();
+                    $job->forceFill(['status' => 'close'])->save();
+                    //$job->delete();
                 }
             }
         });

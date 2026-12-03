@@ -13,7 +13,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class EmployerJobController extends Controller
-{
+{   
+    public function __construct(private  ActivityLogController $activitylog,
+    ) {}
+
     public function index(Request $request)
     {
         $company = $request->user()->company;
@@ -32,6 +35,8 @@ class EmployerJobController extends Controller
         $job = $jobs->create($request->user(), $request->validated())
             ->load(['company', 'category']);
 
+        $this->activitylog->store('job_posts','add',$job->id);
+
         return (new JobResource($job))->response()->setStatusCode(201);
     }
 
@@ -46,6 +51,7 @@ class EmployerJobController extends Controller
     {
         Gate::authorize('manage', $job);
         $job = $jobs->update($job, $request->validated())->load(['company', 'category']);
+        $this->activitylog->store('job_posts','update',$job->id);
 
         return new JobResource($job);
     }
@@ -53,6 +59,7 @@ class EmployerJobController extends Controller
     public function destroy(JobPost $job)
     {
         Gate::authorize('manage', $job);
+        $this->activitylog->store('job_posts','delete',$job->id);
         $job->delete();
 
         return response()->json(['message' => 'Job deleted.']);
@@ -61,6 +68,8 @@ class EmployerJobController extends Controller
     public function close(JobPost $job)
     {
         Gate::authorize('manage', $job);
+
+        $this->activitylog->store('job_posts','update',$job->id);
 
         if ($job->status === 'removed') {
             throw ValidationException::withMessages(['job' => 'A removed job cannot be closed or restored.']);

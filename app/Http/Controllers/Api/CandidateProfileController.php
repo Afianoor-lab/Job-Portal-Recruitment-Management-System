@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Storage;
 
 class CandidateProfileController extends Controller
 {
-    public function __construct(private readonly CandidateService $profiles) {}
+    public function __construct(private readonly CandidateService $profiles,
+    ) {}
 
     public function show(Request $request): JsonResponse
     {

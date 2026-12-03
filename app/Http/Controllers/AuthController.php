@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\InvalidCredentialsException;
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
@@ -26,6 +27,7 @@ class AuthController extends Controller
     public function __construct(
         private  RegistrationService $registrationService,
         private  TokenService $tokenService,
+        
     ) {
     }
 
@@ -39,6 +41,7 @@ class AuthController extends Controller
     {
         $result = $this->registrationService->register($request->validated());
 
+        
 
         //$token=InvitationController::sendemail($result['user']);
         
@@ -72,7 +75,8 @@ class AuthController extends Controller
         $token = $this->tokenService->issueTokenFor();
         $this->tokenService->encryptToken($user,$token);
         }
-
+        
+        
          return Response::success(
            'Login successful.',[
            'user' => new  RegistrationResource($user),  'token' => $token, 'remember_token' => $remember_token],

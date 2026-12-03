@@ -14,6 +14,6 @@ class ReviewJobReportRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['status' => ['required', Rule::in(['dismissed', 'removed'])]];
+        return ['status' => ['required', Rule::in(['dismissed', 'removed','under_review','resolved','rejected'])]];
     }
 }

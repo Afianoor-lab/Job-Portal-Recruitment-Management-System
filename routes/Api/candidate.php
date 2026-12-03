@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\JobController;
 use App\Http\Controllers\Api\SavedJobController;
 use App\Http\Controllers\Api\CandidateApplicationController;
+use App\Http\Controllers\Api\JobReportController;
 use App\Http\Middleware\EnsureIsCandidate;
 use Illuminate\Support\Facades\Route;
 
@@ -34,7 +35,8 @@ Route::prefix('v1')->group(function () {
 
 
         Route::post('/jobs/{job}/apply', [CandidateApplicationController::class, 'apply'])->whereNumber('job');
-        //Route::post('/jobs/{job}/report', [JobReportController::class, 'store'])->whereNumber('job');
+        Route::post('/jobs/{job}/report', [JobReportController::class, 'store'])->whereNumber('job');
+        Route::get('candidate/reports', [JobReportController::class, 'index']);
         Route::get('/candidate/applications', [CandidateApplicationController::class, 'index']);
         Route::get('/candidate/applications/{application}', [CandidateApplicationController::class, 'show'])->whereNumber('application');
         

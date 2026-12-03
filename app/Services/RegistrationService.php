@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Models\CandidateProfile;
 use App\Models\Company;
 use App\Models\User;
@@ -9,8 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class RegistrationService
 {
-    public function __construct( CandidateService $candidateService,CompanyService $companyService
-      
+    public function __construct( private  ActivityLogController $activitylog
     ) {}
 
     /**
@@ -30,12 +30,14 @@ class RegistrationService
                     'user_id'        => $user->id,
                     'name'        =>  $data['name']
                 ]);
+            $this->activitylog->store('candidate_profiles','add',$data->id, $user);    
             }
             if( $data['role'] =='employer'){
             $data = Company::create( [
                     'user_id'        => $user->id,
                     'name'        =>  $data['name'],
                 ]);
+            $this->activitylog->store('companies','add',$data->id, $user);
             }
 
 
